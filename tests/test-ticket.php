@@ -3,24 +3,28 @@
 
 require_once __DIR__ . '/../src/Ticket.php';
 
-// Premier ticket
-$ticket1 = new Ticket(
+// Création du ticket
+$ticket = new Ticket(
     1,
-    "Ordinateur ne démarre plus",
-    "L'ordinateur ne s'allume plus lorsque j'appuie sur le bouton.",
-    "Haute",
+    "Problème imprimante",
+    "L'imprimante ne fonctionne plus.",
+    "Moyenne",
     "En attente"
 );
 
-// Deuxième ticket
-$ticket2 = new Ticket(
-    2,
-    "Impossible d'accéder à la messagerie",
-    "Je n'arrive plus à me connecter à ma boîte mail professionnelle.",
-    "Moyenne",
-    "En cours"
-);
+// Affichage avant modification
+echo "=== AVANT MODIFICATION ===" . PHP_EOL;
+$ticket->display();
 
-// Affichage des titres
-echo $ticket1->title . PHP_EOL;
-echo $ticket2->title . PHP_EOL;
+// Modification du titre
+$ticket->changeTitle("Imprimante hors service");
+
+// Modification de la priorité
+$ticket->changePriority("Haute");
+
+// Fermeture du ticket
+$ticket->close();
+
+// Affichage après modification
+echo PHP_EOL . "=== APRÈS MODIFICATION ===" . PHP_EOL;
+$ticket->display();
