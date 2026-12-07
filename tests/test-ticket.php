@@ -1,25 +1,26 @@
 
 <?php
 
-require_once 'src/Ticket.php';
+require_once __DIR__ . '/../src/Ticket.php';
 
-// Création du premier ticket
+// Premier ticket
 $ticket1 = new Ticket(
     1,
-    "Problème de connexion",
-    "Impossible de se connecter au réseau",
+    "Ordinateur ne démarre plus",
+    "L'ordinateur ne s'allume plus lorsque j'appuie sur le bouton.",
     "Haute",
     "En attente"
 );
 
-// Création du deuxième ticket
+// Deuxième ticket
 $ticket2 = new Ticket(
     2,
-    "Ordinateur lent",
-    "Mon ordinateur met du temps à démarrer",
+    "Impossible d'accéder à la messagerie",
+    "Je n'arrive plus à me connecter à ma boîte mail professionnelle.",
     "Moyenne",
     "En cours"
 );
 
-var_dump($ticket1);
-var_dump($ticket2);
+// Affichage des titres
+echo $ticket1->title . PHP_EOL;
+echo $ticket2->title . PHP_EOL;
