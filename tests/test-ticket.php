@@ -1,7 +1,7 @@
 
 <?php
 
-require_once __DIR__ . '/../src/Ticket.php';
+require_once __DIR__ . '/../src/Entity/Ticket.php';
 
 // Création du ticket
 $ticket = new Ticket(
