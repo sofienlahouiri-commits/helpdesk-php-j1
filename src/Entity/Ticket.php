@@ -3,12 +3,17 @@
 
 class Ticket
 {
-    // Propriétés privées
+    // Propriétés du ticket
     private int $id;
     private string $title;
     private string $description;
     private string $priority;
     private string $status;
+
+    // Relations avec les autres classes
+    private User $creator;
+    private ?Technician $assignedTechnician;
+    private array $comments;
 
     // Constructeur
     public function __construct(
@@ -16,10 +21,15 @@ class Ticket
         string $title,
         string $description,
         string $priority,
-        string $status
+        string $status,
+        User $creator
     ) {
         $this->id = $id;
         $this->description = $description;
+        $this->creator = $creator;
+
+        $this->assignedTechnician = null;
+        $this->comments = [];
 
         $this->changeTitle($title);
         $this->changePriority($priority);
@@ -33,44 +43,63 @@ class Ticket
         $this->status = $status;
     }
 
-    // Récupérer l'identifiant
+    // Getters
     public function getId(): int
     {
         return $this->id;
     }
 
-    // Récupérer le titre
     public function getTitle(): string
     {
         return $this->title;
     }
 
-    // Récupérer la priorité
     public function getPriority(): string
     {
         return $this->priority;
     }
 
-    // Récupérer l'état
     public function getStatus(): string
     {
         return $this->status;
     }
 
-    // Afficher les informations du ticket
-    public function display(): void
+    public function getCreator(): User
     {
-        echo "Identifiant : " . $this->id . PHP_EOL;
-        echo "Titre : " . $this->title . PHP_EOL;
-        echo "Description : " . $this->description . PHP_EOL;
-        echo "Priorité : " . $this->priority . PHP_EOL;
-        echo "Etat : " . $this->status . PHP_EOL;
+        return $this->creator;
+    }
+
+    // Gestion du technicien
+    public function assignTo(Technician $technician): void
+    {
+        $this->assignedTechnician = $technician;
+    }
+
+    public function getAssignedTechnician(): ?Technician
+    {
+        return $this->assignedTechnician;
+    }
+
+    public function unassign(): void
+    {
+        $this->assignedTechnician = null;
+    }
+
+    // Gestion des commentaires
+    public function addComment(Comment $comment): void
+    {
+        $this->comments[] = $comment;
+    }
+
+    public function getComments(): array
+    {
+        return $this->comments;
     }
 
     // Modifier le titre
     public function changeTitle(string $newTitle): void
     {
-        if (trim($newTitle) === '') {
+        if (trim($newTitle) == '') {
             throw new InvalidArgumentException("Le titre ne peut pas être vide.");
         }
 
@@ -80,12 +109,7 @@ class Ticket
     // Modifier la priorité
     public function changePriority(string $newPriority): void
     {
-        $allowedPriorities = [
-            'basse',
-            'normale',
-            'haute',
-            'critique'
-        ];
+        $allowedPriorities = ['basse', 'normale', 'haute', 'critique'];
 
         if (!in_array($newPriority, $allowedPriorities, true)) {
             throw new InvalidArgumentException("Priorite invalide.");
@@ -98,5 +122,29 @@ class Ticket
     public function close(): void
     {
         $this->status = "ferme";
+    }
+
+    // Afficher le ticket
+    public function display(): void
+    {
+        echo "Identifiant : " . $this->id . PHP_EOL;
+        echo "Titre : " . $this->title . PHP_EOL;
+        echo "Description : " . $this->description . PHP_EOL;
+        echo "Priorité : " . $this->priority . PHP_EOL;
+        echo "Etat : " . $this->status . PHP_EOL;
+
+        echo "Créateur : " . $this->creator->getName() . PHP_EOL;
+
+        if ($this->assignedTechnician == null) {
+            echo "Technicien : Aucun" . PHP_EOL;
+        } else {
+            echo "Technicien : " . $this->assignedTechnician->getName() . PHP_EOL;
+        }
+
+        echo "Commentaires :" . PHP_EOL;
+
+        foreach ($this->comments as $comment) {
+            echo "- " . $comment->getContent() . PHP_EOL;
+        }
     }
 }
