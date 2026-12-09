@@ -1,12 +1,12 @@
 
 <?php
 
-class User
+abstract class User
 {
-    // Propriétés privées
-    private int $id;
-    private string $name;
-    private string $email;
+    // Propriétés communes
+    protected int $id;
+    protected string $name;
+    protected string $email;
 
     // Constructeur
     public function __construct(int $id, string $name, string $email)
@@ -16,22 +16,28 @@ class User
         $this->email = $email;
     }
 
-    // Récupérer l'identifiant
+    // Getters
     public function getId(): int
     {
         return $this->id;
     }
 
-    // Récupérer le nom
     public function getName(): string
     {
         return $this->name;
     }
 
-    // Récupérer l'adresse email
     public function getEmail(): string
     {
         return $this->email;
     }
-}
 
+    // Nom d'affichage
+    public function getDisplayName(): string
+    {
+        return $this->name;
+    }
+
+    // Chaque enfant doit définir son rôle
+    abstract public function getRole(): string;
+}

@@ -1,36 +1,31 @@
 
 <?php
 
-class Technician
+class Technician extends User
 {
-    // Propriétés privées
-    private int $id;
-    private string $name;
-    private string $email;
+    // Propriété spécifique au technicien
+    private string $speciality;
 
     // Constructeur
-    public function __construct(int $id, string $name, string $email)
-    {
-        $this->id = $id;
-        $this->name = $name;
-        $this->email = $email;
+    public function __construct(
+        int $id,
+        string $name,
+        string $email,
+        string $speciality
+    ) {
+        parent::__construct($id, $name, $email);
+        $this->speciality = $speciality;
     }
 
-    // Récupérer l'identifiant
-    public function getId(): int
+    // Récupérer la spécialité
+    public function getSpeciality(): string
     {
-        return $this->id;
+        return $this->speciality;
     }
 
-    // Récupérer le nom
-    public function getName(): string
+    // Définir le rôle du technicien
+    public function getRole(): string
     {
-        return $this->name;
-    }
-
-    // Récupérer l'adresse email
-    public function getEmail(): string
-    {
-        return $this->email;
+        return 'Technicien';
     }
 }

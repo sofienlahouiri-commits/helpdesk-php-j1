@@ -1,17 +1,17 @@
 
 <?php
 
-// Charger les classes
 require_once __DIR__ . '/../src/Entity/User.php';
+require_once __DIR__ . '/../src/Entity/Client.php';
 require_once __DIR__ . '/../src/Entity/Technician.php';
 require_once __DIR__ . '/../src/Entity/Comment.php';
 require_once __DIR__ . '/../src/Entity/Ticket.php';
 
 // 1. Créer un utilisateur
-$user = new User(1, "Sofien", "sofien@email.com");
+$user = new Client(1, "Sofien", "sofien@email.com");
 
 // 2. Créer un technicien
-$technician = new Technician(1, "Thomas", "thomas@email.com");
+$technician = new Technician(1, "Thomas", "thomas@email.com", "Réseaux");
 
 // 3. Créer un ticket appartenant à l'utilisateur
 $ticket = new Ticket(
