@@ -27,8 +27,8 @@ $ticket = new Ticket(
 $ticket->assignTo($technician);
 
 // 5. Créer deux commentaires
-$comment1 = new Comment(1, "Bonjour, j'ai un problème avec mon ordinateur.", $user);
-$comment2 = new Comment(2, "Je vais regarder votre problème.", $user);
+$comment1 = new Comment(1, "Bonjour, j'ai un problème avec mon ordinateur.", $user, 1);
+$comment2 = new Comment(2, "Je vais regarder votre problème.", $technician, 1);
 
 // 6. Ajouter les commentaires au ticket
 $ticket->addComment($comment1);
