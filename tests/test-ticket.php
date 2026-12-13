@@ -1,6 +1,14 @@
 <?php
 
-require_once __DIR__ . '/../src/Entity/Ticket.php';
+require_once __DIR__ . '/../src/Entities/Ticket.php';
+
+use App\Entities\Ticket;
+use App\Entities\Client;
+
+require_once __DIR__ . '/../src/Entities/User.php';
+require_once __DIR__ . '/../src/Entities/Client.php';
+
+$client = new Client(1, "Sofien", "sofien@email.com");
 
 // Création du ticket
 $ticket = new Ticket(
@@ -8,7 +16,8 @@ $ticket = new Ticket(
     "Problème imprimante",
     "L'imprimante ne fonctionne plus.",
     "normale",
-    "ouvert"
+    "ouvert",
+    $client
 );
 
 // Lecture du titre

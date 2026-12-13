@@ -1,11 +1,15 @@
-
 <?php
 
-require_once __DIR__ . '/../src/Entity/User.php';
-require_once __DIR__ . '/../src/Entity/Client.php';
-require_once __DIR__ . '/../src/Entity/Technician.php';
-require_once __DIR__ . '/../src/Entity/Comment.php';
-require_once __DIR__ . '/../src/Entity/Ticket.php';
+require_once __DIR__ . '/../src/Entities/User.php';
+require_once __DIR__ . '/../src/Entities/Client.php';
+require_once __DIR__ . '/../src/Entities/Technician.php';
+require_once __DIR__ . '/../src/Entities/Comment.php';
+require_once __DIR__ . '/../src/Entities/Ticket.php';
+
+use App\Entities\Client;
+use App\Entities\Technician;
+use App\Entities\Comment;
+use App\Entities\Ticket;
 
 // 1. Créer un utilisateur
 $user = new Client(1, "Sofien", "sofien@email.com");

@@ -1,12 +1,16 @@
-
 <?php
 
 require_once __DIR__ . '/../src/Contract/NotifiableInterface.php';
-require_once __DIR__ . '/../src/Entity/User.php';
-require_once __DIR__ . '/../src/Entity/Client.php';
-require_once __DIR__ . '/../src/Entity/Technician.php';
-require_once __DIR__ . '/../src/Entity/Ticket.php';
-require_once __DIR__ . '/../src/Entity/Comment.php';
+require_once __DIR__ . '/../src/Entities/User.php';
+require_once __DIR__ . '/../src/Entities/Client.php';
+require_once __DIR__ . '/../src/Entities/Technician.php';
+require_once __DIR__ . '/../src/Entities/Ticket.php';
+require_once __DIR__ . '/../src/Entities/Comment.php';
+
+use App\Contract\NotifiableInterface;
+use App\Entities\Client;
+use App\Entities\Ticket;
+use App\Entities\Comment;
 
 // Fonction polymorphe
 function displayNotification(NotifiableInterface $item): void

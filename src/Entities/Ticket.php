@@ -1,5 +1,10 @@
-
 <?php
+
+namespace App\Entities;
+
+use InvalidArgumentException;
+
+use App\Contract\NotifiableInterface;
 
 require_once __DIR__ . '/../Contract/NotifiableInterface.php';
 
