@@ -8,32 +8,29 @@ use App\Services\SqlTicketService;
 
 session_start();
 
-// Vérifier la connexion
 if (!isset($_SESSION['user'])) {
     header('Location: login.php');
     exit;
 }
 
-// Autoriser uniquement les requêtes GET
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
     exit('Méthode non autorisée.');
 }
 
-// Créer les objets nécessaires
-$repository = new MySqlTicketRepository();
-$service = new SqlTicketService($repository);
-$controller = new SqlTicketController($service);
-
-// Récupérer les tickets autorisés pour l'utilisateur
 try {
+    $repository = new MySqlTicketRepository();
+    $service = new SqlTicketService($repository);
+    $controller = new SqlTicketController($service);
+
     $tickets = $controller->index();
-} catch (RuntimeException $e) {
-    http_response_code(403);
+
+} catch (Throwable $e) {
+    error_log($e->getMessage());
+    http_response_code(500);
     exit('Impossible d’afficher les tickets.');
 }
 
-// Protection de l'affichage HTML
 function escapeHtml(string $value): string
 {
     return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
@@ -41,85 +38,206 @@ function escapeHtml(string $value): string
 
 $user = $_SESSION['user'];
 
+$priorities = [
+    'low' => 'Basse',
+    'normal' => 'Normale',
+    'high' => 'Haute',
+    'urgent' => 'Critique'
+];
+
+$priorityColors = [
+    'low' => 'secondary',
+    'normal' => 'primary',
+    'high' => 'warning',
+    'urgent' => 'danger'
+];
+
+$statuses = [
+    'open' => 'Ouvert',
+    'in_progress' => 'En cours',
+    'waiting' => 'En attente',
+    'closed' => 'Fermé'
+];
+
+$statusColors = [
+    'open' => 'success',
+    'in_progress' => 'primary',
+    'waiting' => 'warning',
+    'closed' => 'secondary'
+];
+
 ?>
 
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>Mes tickets - Helpdesk</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
 </head>
-<body>
 
-    <h1>Gestion des tickets</h1>
+<body class="bg-light">
 
-    <p>
-        Bienvenue
-        <?= escapeHtml($user['firstname']) ?>
-        <?= escapeHtml($user['lastname']) ?>
-    </p>
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="dashboard.php">
+            Helpdesk
+        </a>
 
-    <p>
-        <a href="dashboard.php">Retour au tableau de bord</a>
-    </p>
+        <span class="navbar-text text-white">
+            <?= escapeHtml($user['firstname']) ?>
+            <?= escapeHtml($user['lastname']) ?>
+        </span>
+    </div>
+</nav>
 
-    <h2>Liste des tickets</h2>
+<main class="container py-5">
 
-    <p>
-        <a href="create-ticket.php">Créer un nouveau ticket</a>
-    </p>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
 
-    <?php if (empty($tickets)): ?>
+        <div>
+            <h1 class="h2 mb-1">Gestion des tickets</h1>
+            <p class="text-muted mb-0">
+                Consultez et gérez vos demandes d'assistance.
+            </p>
+        </div>
 
-        <p>Vous n'avez aucun ticket pour le moment.</p>
+        <a href="create-ticket.php" class="btn btn-primary">
+            + Nouveau ticket
+        </a>
 
-    <?php else: ?>
+    </div>
 
-        <table border="1" cellpadding="8">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Titre</th>
-                    <th>Priorité</th>
-                    <th>Statut</th>
-                    <th>Date de création</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
+    <div class="mb-4">
+        <a href="dashboard.php" class="btn btn-outline-secondary btn-sm">
+            Retour au tableau de bord
+        </a>
+    </div>
 
-            <tbody>
-                <?php foreach ($tickets as $ticket): ?>
-                    <tr>
-                        <td><?= (int) $ticket['id'] ?></td>
+    <div class="card shadow-sm border-0">
 
-                        <td>
-                            <?= escapeHtml($ticket['title']) ?>
-                        </td>
+        <div class="card-header bg-white py-3">
+            <h2 class="h5 mb-0">Liste des tickets</h2>
+        </div>
 
-                        <td>
-                            <?= escapeHtml($ticket['priority']) ?>
-                        </td>
+        <div class="card-body">
 
-                        <td>
-                            <?= escapeHtml($ticket['status']) ?>
-                        </td>
+            <?php if (empty($tickets)): ?>
 
-                        <td>
-                            <?= escapeHtml($ticket['created_at']) ?>
-                        </td>
+                <div class="text-center py-5">
+                    <h3 class="h5">Aucun ticket</h3>
+                    <p class="text-muted">
+                        Vous n'avez aucun ticket pour le moment.
+                    </p>
 
-                        <td>
-                            <a href="edit-ticket.php?id=<?= (int) $ticket['id'] ?>">
-                                Modifier
-                            </a>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+                    <a href="create-ticket.php" class="btn btn-primary">
+                        Créer mon premier ticket
+                    </a>
+                </div>
 
-    <?php endif; ?>
+            <?php else: ?>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Titre</th>
+                                <th>Priorité</th>
+                                <th>Statut</th>
+                                <th>Date de création</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <?php foreach ($tickets as $ticket): ?>
+
+                            <?php
+                            $priority = $ticket['priority'];
+                            $status = $ticket['status'];
+
+                            $priorityLabel = $priorities[$priority] ?? 'Inconnue';
+                            $priorityColor = $priorityColors[$priority] ?? 'secondary';
+
+                            $statusLabel = $statuses[$status] ?? 'Inconnu';
+                            $statusColor = $statusColors[$status] ?? 'secondary';
+                            ?>
+
+                            <tr>
+
+                                <td>
+                                    #<?= (int) $ticket['id'] ?>
+                                </td>
+
+                                <td class="fw-semibold">
+                                    <?= escapeHtml($ticket['title']) ?>
+                                </td>
+
+                                <td>
+                                    <span class="badge text-bg-<?= $priorityColor ?>">
+                                        <?= escapeHtml($priorityLabel) ?>
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="badge text-bg-<?= $statusColor ?>">
+                                        <?= escapeHtml($statusLabel) ?>
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <?= escapeHtml($ticket['created_at']) ?>
+                                </td>
+
+                                <td>
+                                    <div class="d-flex gap-2">
+
+                                        <a
+                                            href="ticket.php?id=<?= (int) $ticket['id'] ?>"
+                                            class="btn btn-outline-primary btn-sm"
+                                        >
+                                            Détails
+                                        </a>
+
+                                        <a
+                                            href="edit-ticket.php?id=<?= (int) $ticket['id'] ?>"
+                                            class="btn btn-outline-secondary btn-sm"
+                                        >
+                                            Modifier
+                                        </a>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            <?php endif; ?>
+
+        </div>
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>
