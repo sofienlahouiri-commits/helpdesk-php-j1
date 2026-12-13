@@ -31,29 +31,29 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
-$repository = new MySqlTicketRepository();
-$service = new SqlTicketService($repository);
-$controller = new SqlTicketController($service);
-
 $error = '';
+$existingTicket = null;
+
+$priorities = [
+    'low' => 'basse',
+    'normal' => 'normale',
+    'high' => 'haute',
+    'urgent' => 'critique'
+];
+
+$statuses = [
+    'open' => 'ouvert',
+    'in_progress' => 'en_cours',
+    'waiting' => 'en_cours',
+    'closed' => 'ferme'
+];
 
 try {
-    // Vérifier les droits et récupérer le ticket
+    $repository = new MySqlTicketRepository();
+    $service = new SqlTicketService($repository);
+    $controller = new SqlTicketController($service);
+
     $existingTicket = $controller->show($id);
-
-    $priorities = [
-        'low' => 'basse',
-        'normal' => 'normale',
-        'high' => 'haute',
-        'urgent' => 'critique'
-    ];
-
-    $statuses = [
-        'open' => 'ouvert',
-        'in_progress' => 'en_cours',
-        'waiting' => 'en_cours',
-        'closed' => 'ferme'
-    ];
 
     $user = $_SESSION['user'];
 
@@ -61,15 +61,6 @@ try {
         (int) $existingTicket['user_id'],
         $user['firstname'] . ' ' . $user['lastname'],
         $user['email']
-    );
-
-    $ticket = new Ticket(
-        (int) $existingTicket['id'],
-        $existingTicket['title'],
-        $existingTicket['description'],
-        $priorities[$existingTicket['priority']] ?? 'normale',
-        $statuses[$existingTicket['status']] ?? 'ouvert',
-        $client
     );
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -87,13 +78,14 @@ try {
         $title = trim($_POST['title'] ?? '');
         $description = trim($_POST['description'] ?? '');
         $priority = $_POST['priority'] ?? '';
+        $status = $_POST['status'] ?? '';
 
         $ticket = new Ticket(
             $id,
             $title,
             $description,
             $priority,
-            $statuses[$existingTicket['status']] ?? 'ouvert',
+            $status,
             $client
         );
 
@@ -107,13 +99,13 @@ try {
     $error = $e->getMessage();
 
 } catch (RuntimeException $e) {
-    http_response_code(403);
-    $error = 'Vous ne pouvez pas accéder à ce ticket.';
+    http_response_code(404);
+    $error = 'Ticket introuvable ou accès non autorisé.';
 
 } catch (Throwable $e) {
     error_log($e->getMessage());
     http_response_code(500);
-    $error = 'Une erreur est survenue.';
+    $error = 'Une erreur est survenue. Veuillez réessayer.';
 }
 
 function escapeHtml(string $value): string
@@ -121,9 +113,16 @@ function escapeHtml(string $value): string
     return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 }
 
-$title = $_POST['title'] ?? $existingTicket['title'] ?? '';
-$description = $_POST['description'] ?? $existingTicket['description'] ?? '';
-$priority = $_POST['priority'] ?? ($priorities[$existingTicket['priority']] ?? 'normale');
+$title = $_POST['title'] ?? ($existingTicket['title'] ?? '');
+$description = $_POST['description'] ?? ($existingTicket['description'] ?? '');
+
+$priority = $_POST['priority'] ?? (
+    $priorities[$existingTicket['priority'] ?? 'normal'] ?? 'normale'
+);
+
+$status = $_POST['status'] ?? (
+    $statuses[$existingTicket['status'] ?? 'open'] ?? 'ouvert'
+);
 
 ?>
 
@@ -141,59 +140,74 @@ $priority = $_POST['priority'] ?? ($priorities[$existingTicket['priority']] ?? '
     <p><a href="tickets.php">Retour aux tickets</a></p>
 
     <?php if ($error !== ''): ?>
+
         <p style="color: red;">
             <?= escapeHtml($error) ?>
         </p>
-    <?php endif; ?>
 
-    <form method="POST" action="edit-ticket.php?id=<?= (int) $id ?>">
+    <?php elseif ($existingTicket !== null): ?>
 
-        <input
-            type="hidden"
-            name="csrf_token"
-            value="<?= escapeHtml($_SESSION['csrf_token']) ?>"
-        >
+        <form method="POST" action="edit-ticket.php?id=<?= (int) $id ?>">
 
-        <div>
-            <label for="title">Titre :</label><br>
             <input
-                type="text"
-                id="title"
-                name="title"
-                maxlength="255"
-                required
-                value="<?= escapeHtml($title) ?>"
+                type="hidden"
+                name="csrf_token"
+                value="<?= escapeHtml($_SESSION['csrf_token']) ?>"
             >
-        </div>
 
-        <br>
+            <div>
+                <label for="title">Titre :</label><br>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    maxlength="255"
+                    required
+                    value="<?= escapeHtml($title) ?>"
+                >
+            </div>
 
-        <div>
-            <label for="description">Description :</label><br>
-            <textarea
-                id="description"
-                name="description"
-                required
-            ><?= escapeHtml($description) ?></textarea>
-        </div>
+            <br>
 
-        <br>
+            <div>
+                <label for="description">Description :</label><br>
+                <textarea
+                    id="description"
+                    name="description"
+                    required
+                ><?= escapeHtml($description) ?></textarea>
+            </div>
 
-        <div>
-            <label for="priority">Priorité :</label><br>
-            <select id="priority" name="priority" required>
-                <option value="basse" <?= $priority === 'basse' ? 'selected' : '' ?>>Basse</option>
-                <option value="normale" <?= $priority === 'normale' ? 'selected' : '' ?>>Normale</option>
-                <option value="haute" <?= $priority === 'haute' ? 'selected' : '' ?>>Haute</option>
-                <option value="critique" <?= $priority === 'critique' ? 'selected' : '' ?>>Critique</option>
-            </select>
-        </div>
+            <br>
 
-        <br>
+            <div>
+                <label for="priority">Priorité :</label><br>
+                <select id="priority" name="priority" required>
+                    <option value="basse" <?= $priority === 'basse' ? 'selected' : '' ?>>Basse</option>
+                    <option value="normale" <?= $priority === 'normale' ? 'selected' : '' ?>>Normale</option>
+                    <option value="haute" <?= $priority === 'haute' ? 'selected' : '' ?>>Haute</option>
+                    <option value="critique" <?= $priority === 'critique' ? 'selected' : '' ?>>Critique</option>
+                </select>
+            </div>
 
-        <button type="submit">Enregistrer les modifications</button>
+            <br>
 
-    </form>
+            <div>
+                <label for="status">Statut :</label><br>
+                <select id="status" name="status" required>
+                    <option value="ouvert" <?= $status === 'ouvert' ? 'selected' : '' ?>>Ouvert</option>
+                    <option value="en_cours" <?= $status === 'en_cours' ? 'selected' : '' ?>>En cours</option>
+                    <option value="ferme" <?= $status === 'ferme' ? 'selected' : '' ?>>Fermé</option>
+                </select>
+            </div>
+
+            <br>
+
+            <button type="submit">Enregistrer les modifications</button>
+
+        </form>
+
+    <?php endif; ?>
 
 </body>
 </html>

@@ -159,6 +159,18 @@ class SqlTicketService
             );
         }
 
+        $allowedStatuses = [
+            'ouvert',
+            'en_cours',
+            'ferme'
+        ];
+
+        if (!in_array($ticket->getStatus(), $allowedStatuses, true)) {
+            throw new \InvalidArgumentException(
+                "Le statut sélectionné est invalide."
+            );
+        }
+
         return $this->repository->update($ticket);
     }
 
